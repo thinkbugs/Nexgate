@@ -634,7 +634,7 @@
           {#if loginError}
             <div class="alert error"><Icon name="alert" size={16} /><span>{loginError}</span></div>
           {/if}
-          <label class="fld"><span>用户名</span><input bind:value={loginUser} placeholder="admin 或你的用户名" autocomplete="username" onkeydown={(e) => e.key === "Enter" && login()} /></label>
+          <label class="fld"><span>用户名</span><input bind:value={loginUser} placeholder="你的用户名" autocomplete="username" onkeydown={(e) => e.key === "Enter" && login()} /></label>
           <label class="fld"><span>密码</span>
             <div class="pass-wrap">
               <input bind:value={loginPass} type={showPass ? "text" : "password"} placeholder="输入密码" autocomplete="current-password" onkeydown={(e) => e.key === "Enter" && login()} />
