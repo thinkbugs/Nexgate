@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 · Nexgate · 枢纽之门</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/space-grotesk@5.2.10/index.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-sans-sc@5.2.10/index.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.2.8/index.css" rel="stylesheet">
+<style>
+:root{
+  --font-display:"Space Grotesk Variable","Noto Sans SC Variable","PingFang SC","Microsoft YaHei",sans-serif;
+  --font-body:"Noto Sans SC Variable","Space Grotesk Variable","PingFang SC","Microsoft YaHei",sans-serif;
+  --font-mono:"JetBrains Mono Variable","SFMono-Regular",Menlo,Consolas,monospace;
+  --bg:#070a10;
+  --bg-soft:#0d121b;
+  --bg-elev:#111824;
+  --line:#222b3a;
+  --line-strong:#303b50;
+  --ink:#eef3f9;
+  --ink-2:#9aa6b8;
+  --ink-3:#77859a;
+  --accent:#2ad4c6;
+  --accent-soft:rgba(42,212,198,.12);
+  --accent-line:rgba(42,212,198,.34);
+  --accent-2:#5b8def;
+  --ok:#3ddc97;
+  --danger:#f4736a;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:14px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-synthesis:none;
+}
+a{color:inherit;text-decoration:none}
+button,input{font-family:inherit}
+::selection{background:var(--accent-soft)}
+.mono{font-family:var(--font-mono);font-variant-ligatures:none}
+.i{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.i-sm{width:14px;height:14px}
+.shell{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr}
+/* ---------- brand side ---------- */
+.brand-side{position:relative;overflow:hidden;padding:46px 54px 38px;display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.06);
+  background:
+    radial-gradient(900px 620px at 8% -12%,rgba(42,212,198,.16),transparent 60%),
+    radial-gradient(760px 560px at 108% 112%,rgba(91,141,239,.15),transparent 62%),
+    linear-gradient(160deg,#0b1119,#070a10 68%);
+}
+.brand-side:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:44px 44px;mask-image:radial-gradient(ellipse at 40% 30%,#000 10%,transparent 78%)}
+.brand-side:after{content:"";position:absolute;width:560px;height:560px;right:-220px;top:-170px;border-radius:50%;
+  border:1px solid rgba(42,212,198,.16);box-shadow:0 0 0 42px rgba(42,212,198,.035),0 0 0 84px rgba(42,212,198,.02);pointer-events:none}
+.brand-top{position:relative;display:flex;align-items:center;gap:11px;z-index:1}
+.brand-mark{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--accent);
+  background:linear-gradient(150deg,rgba(42,212,198,.18),rgba(13,42,58,.55));border:1px solid var(--accent-line);
+  box-shadow:0 10px 30px -14px rgba(42,212,198,.6)}
+.brand-mark svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand-name{font-family:var(--font-display);font-size:16px;font-weight:600;letter-spacing:.01em}
+.brand-sub{font-family:var(--font-mono);font-size:11px;color:var(--ink-3);letter-spacing:.04em;margin-top:1px}
+.brand-copy{position:relative;z-index:1;margin-top:auto;margin-bottom:auto;padding:42px 0;max-width:560px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border-radius:999px;border:1px solid var(--accent-line);
+  background:var(--accent-soft);color:var(--accent);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+h1{margin:22px 0 16px;font-family:var(--font-display);font-size:clamp(34px,4.3vw,56px);line-height:1.06;letter-spacing:-.025em;font-weight:600}
+h1 em{font-style:normal;color:var(--accent);position:relative;white-space:nowrap}
+h1 em:after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:linear-gradient(90deg,var(--accent),transparent)}
+.lede{max-width:470px;color:var(--ink-2);font-size:14.5px;line-height:1.85}
+.features{display:grid;gap:12px;margin-top:34px;max-width:500px}
+.feature{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border:1px solid rgba(255,255,255,.065);border-radius:12px;
+  background:linear-gradient(160deg,rgba(17,24,36,.75),rgba(10,14,21,.45));backdrop-filter:blur(4px)}
+.feature .fi{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;color:var(--accent);
+  background:rgba(42,212,198,.09);border:1px solid rgba(42,212,198,.2)}
+.feature b{display:block;font-size:13px;font-weight:600;letter-spacing:.01em}
+.feature span{display:block;font-size:12px;color:var(--ink-3);margin-top:2px;line-height:1.55}
+.brand-foot{position:relative;z-index:1;display:flex;align-items:center;gap:10px;color:var(--ink-3);font-family:var(--font-mono);font-size:11px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--ink-3);transition:background .2s,box-shadow .2s}
+.status-dot.ok{background:var(--ok);box-shadow:0 0 10px rgba(61,220,151,.6)}
+.status-dot.bad{background:var(--danger);box-shadow:0 0 10px rgba(244,115,106,.5)}
+.brand-foot .sep{opacity:.4}
+/* ---------- form side ---------- */
+.form-side{display:flex;align-items:center;justify-content:center;padding:40px 28px;position:relative;
+  background:radial-gradient(700px 480px at 100% 0%,rgba(91,141,239,.07),transparent 60%),var(--bg)}
+.form-wrap{width:100%;max-width:400px}
+.form-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px}
+.form-top .brand-mini{display:none;align-items:center;gap:9px}
+.card{position:relative;padding:30px 30px 26px;border:1px solid var(--line);border-radius:var(--radius);
+  background:linear-gradient(168deg,rgba(17,24,36,.94),rgba(11,15,23,.96));box-shadow:0 30px 90px -42px rgba(0,0,0,.95),0 1px 0 rgba(255,255,255,.03) inset}
+.card.shake{animation:shake .38s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
+.card:before{content:"";position:absolute;left:30px;right:30px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(42,212,198,.45),transparent)}
+.kicker{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h2{margin:9px 0 6px;font-family:var(--font-display);font-size:25px;font-weight:600;letter-spacing:-.015em}
+.sub{margin:0 0 24px;color:var(--ink-3);font-size:12.8px}
+.field{margin-bottom:15px}
+.field label{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-bottom:7px;font-weight:500}
+.field .wrap{position:relative;display:flex;align-items:center}
+.field .wrap>.i{position:absolute;left:12px;color:var(--ink-3);pointer-events:none;transition:color .15s}
+input[type=text],input[type=password]{width:100%;height:44px;padding:0 40px 0 38px;border-radius:9px;border:1px solid var(--line-strong);
+  background:#090d14;color:var(--ink);font-size:13.5px;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
+input[type=text]:hover,input[type=password]:hover{border-color:#3b4960}
+input[type=text]:focus,input[type=password]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(42,212,198,.1);background:#0a1018}
+input::placeholder{color:#5b6879}
+.wrap>.i.lead{left:12px}
+.wrap .toggle{position:absolute;right:6px;width:34px;height:32px;border:0;border-radius:7px;background:none;color:var(--ink-3);cursor:pointer;display:grid;place-items:center}
+.wrap .toggle:hover{color:var(--ink);background:var(--bg-elev)}
+.caps{display:none;font-size:11px;color:#f7c877;margin-top:6px}
+.caps.show{display:block}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 19px}
+.remember{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2);cursor:pointer;user-select:none}
+.remember input{appearance:none;width:16px;height:16px;border-radius:5px;border:1px solid var(--line-strong);background:#090d14;cursor:pointer;position:relative;margin:0;transition:background .15s,border-color .15s}
+.remember input:checked{background:var(--accent);border-color:var(--accent)}
+.remember input:checked:after{content:"";position:absolute;left:4.5px;top:1.5px;width:4px;height:8px;border:solid #07110f;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.link{font-size:12px;color:var(--ink-3)}
+.link:hover{color:var(--accent)}
+.btn{height:44px;width:100%;border:0;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--accent);color:#06110f;transition:transform .12s,box-shadow .15s,opacity .15s;box-shadow:0 12px 26px -14px rgba(42,212,198,.85)}
+.btn:hover{transform:translateY(-1px);box-shadow:0 16px 32px -14px rgba(42,212,198,.9)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
+.btn .spin{width:15px;height:15px;border-radius:50%;border:2px solid rgba(7,17,15,.25);border-top-color:#07110f;animation:spin .7s linear infinite;display:none}
+.btn.loading .spin{display:block}
+.btn.loading .arrow{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{display:none;align-items:flex-start;gap:8px;margin:0 0 15px;padding:10px 12px;border-radius:9px;font-size:12.5px;line-height:1.5;
+  background:rgba(244,115,106,.09);border:1px solid rgba(244,115,106,.26);color:#f89b93}
+.err.show{display:flex}
+.err .i{margin-top:1px;flex:0 0 auto}
+.hint-foot{margin-top:18px;text-align:center;font-size:12px;color:var(--ink-3)}
+.hint-foot b{color:var(--ink-2);font-weight:500}
+.legal{margin-top:22px;display:flex;align-items:center;justify-content:center;gap:9px;color:#5f6c7e;font-family:var(--font-mono);font-size:10.5px}
+.legal .sep{opacity:.5}
+.form-mini-foot{display:none;margin-top:24px;text-align:center;color:#5f6c7e;font-size:11px;font-family:var(--font-mono)}
+@media(max-width:960px){
+  .shell{grid-template-columns:1fr}
+  .brand-side{display:none}
+  .form-side{min-height:100vh;padding:28px 20px;background:radial-gradient(700px 480px at 50% -10%,rgba(42,212,198,.09),transparent 62%),var(--bg)}
+  .form-top .brand-mini{display:flex}
+  .form-mini-foot{display:block}
+  .card{padding:26px 22px 22px}
+  .card:before{left:22px;right:22px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="brand-side">
+    <div class="brand-top">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24"><path d="M4 21V10a8 8 0 0 1 16 0v11"/><path d="M8 21V12a4 4 0 0 1 8 0v9"/><path d="M12 21v-7"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Nexgate</div>
+        <div class="brand-sub">枢纽之门 · frp.tingxin.love</div>
+      </div>
+    </div>
+    <div class="brand-copy">
+      <span class="eyebrow"><span class="dot"></span>Secure Tunnel Access</span>
+      <h1>把内网服务<br>安全地带到<em>公网</em>。</h1>
+      <p class="lede">一处管理 frps 节点、客户端与三级域名。为每个站点自动签发 HTTPS 证书，普通用户与管理员各得其所。</p>
+      <div class="features">
+        <div class="feature"><span class="fi"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><div><b>三级域名，即开即用</b><span>*.uu.tingxin.love / *.frp.tingxin.love，提交后自动签发证书。</span></div></div>
+        <div class="feature"><span class="fi"><svg class="i" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><div><b>真实流量与连接状态</b><span>来自 frps Dashboard 与日志，客户端、代理、吞吐一屏掌握。</span></div></div>
+        <div class="feature"><span class="fi"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><div><b>角色分权，最小权限</b><span>普通用户只管理自己的站点与配置；运维与用户管理仅管理员可见。</span></div></div>
+      </div>
+    </div>
+    <div class="brand-foot">
+      <span class="status-dot" id="svcDot"></span><span id="svcText">检测服务状态…</span>
+      <span class="sep">·</span><span>仅限授权用户</span>
+    </div>
+  </aside>
+
+  <main class="form-side">
+    <div class="form-wrap">
+      <div class="form-top">
+        <div class="brand-mini">
+          <div class="brand-mark" style="width:32px;height:32px;border-radius:9px"><svg viewBox="0 0 24 24" style="width:17px;height:17px"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/></svg></div>
+          <div><div class="brand-name" style="font-size:14px">Nexgate</div><div class="brand-sub">枢纽之门 · frp.tingxin.love</div></div>
+        </div>
+        <span class="mono" style="font-size:10.5px;color:var(--ink-3)">v3.0</span>
+      </div>
+
+      <section class="card" id="card">
+        <div class="kicker">Account Access</div>
+        <h2>登录控制台</h2>
+        <p class="sub">使用管理员或普通用户账号登录。</p>
+
+        <div class="err" id="errBox" role="alert" aria-live="polite">
+          <svg class="i i-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+          <span id="errText">用户名或密码错误</span>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="username">用户名</label>
+            <div class="wrap">
+              <svg class="i lead" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input id="username" name="username" type="text" autocomplete="username" placeholder="admin 或你的用户名" autofocus spellcheck="false">
+            </div>
+          </div>
+          <div class="field">
+            <label for="password">密码</label>
+            <div class="wrap">
+              <svg class="i lead" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="输入密码">
+              <button type="button" class="toggle" id="pwdToggle" aria-label="显示密码" title="显示密码">
+                <svg class="i i-sm" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="caps" id="capsHint">大写锁定已开启</div>
+          </div>
+          <div class="field" id="codeField" style="display:none">
+            <label for="totpCode">两步验证码</label>
+            <div class="wrap">
+              <svg class="i lead" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <input id="totpCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6 位验证码或恢复码" spellcheck="false">
+            </div>
+          </div>
+          <div class="row">
+            <label class="remember"><input type="checkbox" id="remember">保持登录 7 天</label>
+            <a class="link" href="mailto:admin@tingxin.love" tabindex="-1">忘记密码？</a>
+          </div>
+          <button class="btn" id="submitBtn" type="submit">
+            <span class="spin"></span>
+            <span>进入控制台</span>
+            <svg class="i i-sm arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </button>
+        </form>
+        <div class="hint-foot">还没有账号？<b>请联系管理员创建</b></div>
+      </section>
+
+      <div class="legal"><span>Frps 反向代理</span><span class="sep">/</span><span>TLS 1.2+</span><span class="sep">/</span><span>SameSite Cookie</span></div>
+      <div class="form-mini-foot">© 2026 tingxin.love · 仅限授权用户访问</div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(s){ return document.querySelector(s); };
+  var form=$("#loginForm"), user=$("#username"), pass=$("#password"), remember=$("#remember");
+  var code=$("#totpCode"), codeField=$("#codeField");
+  var errBox=$("#errBox"), errText=$("#errText"), btn=$("#submitBtn"), card=$("#card");
+  var qs=new URLSearchParams(location.search);
+  var next=qs.get("next")||"/frp-console.html";
+  if(next.charAt(0)!=="/" || next.charAt(1)==="/") next="/frp-console.html";
+
+  function setErr(msg){ errText.textContent=msg||"登录失败"; errBox.classList.add("show"); }
+  function clearErr(){ errBox.classList.remove("show"); }
+  function busy(on){ btn.disabled=on; btn.classList.toggle("loading",on); }
+  function shake(){ card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); }
+
+  fetch("/api/auth/me",{credentials:"same-origin",headers:{"Accept":"application/json"}}).then(function(r){
+    if(r.ok) location.replace(next);
+  }).catch(function(){});
+
+  fetch("/api/health",{headers:{"Accept":"application/json"}}).then(function(r){ return r.json(); }).then(function(h){
+    if(h && h.ok){ $("#svcDot").classList.add("ok"); $("#svcText").textContent="服务运行正常"; }
+    else { $("#svcDot").classList.add("bad"); $("#svcText").textContent="服务状态未知"; }
+  }).catch(function(){ $("#svcDot").classList.add("bad"); $("#svcText").textContent="服务暂不可达"; });
+
+  $("#pwdToggle").addEventListener("click",function(){
+    var show=pass.type==="password";
+    pass.type=show?"text":"password";
+    this.setAttribute("aria-label",show?"隐藏密码":"显示密码");
+    this.innerHTML=show
+      ? '<svg class="i i-sm" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-10-8-10-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="2" x2="22" y1="2" y2="22"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>'
+      : '<svg class="i i-sm" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    pass.focus();
+  });
+
+  pass.addEventListener("keyup",function(e){
+    var caps=e.getModifierState&&e.getModifierState("CapsLock");
+    $("#capsHint").classList.toggle("show",!!caps);
+  });
+  [user,pass].forEach(function(el){ el.addEventListener("input",clearErr); });
+  code.addEventListener("input",clearErr);
+
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    var u=user.value.trim(), p=pass.value;
+    if(!u){ setErr("请输入用户名"); user.focus(); shake(); return; }
+    if(!p){ setErr("请输入密码"); pass.focus(); shake(); return; }
+    clearErr(); busy(true);
+    fetch("/api/auth/login",{
+      method:"POST",credentials:"same-origin",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({username:u,password:p,code:code.value.trim(),remember:!!remember.checked})
+    }).then(function(r){
+      return r.text().then(function(t){
+        var j={}; try{ j=t?JSON.parse(t):{}; }catch(err){ j={error:t}; }
+        if(!r.ok){
+          var msg=j.error||(r.status===429?"尝试次数过多，请稍后再试":"登录失败（HTTP "+r.status+"）");
+          var error=new Error(msg); error.need2fa=!!j.need2fa; throw error;
+        }
+        return j;
+      });
+    }).then(function(j){
+      if(!j || !j.ok) throw new Error((j&&j.error)||"登录失败");
+      location.replace(next);
+    }).catch(function(err){
+      busy(false); setErr(err.message||"登录失败"); shake();
+      if(err.need2fa){ codeField.style.display=""; code.focus(); }
+      else { pass.select(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
