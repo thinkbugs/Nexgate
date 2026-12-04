@@ -317,12 +317,15 @@ impl AppState {
             .ok()
             .and_then(|s| serde_json::from_str(&s).ok())
             .unwrap_or(Settings {
-                server_url: "https://frp.tingxin.love".into(),
+                server_url: "https://nexgate.yunti.uno".into(),
                 auto_start: false,
                 auto_connect: true,
                 minimize_to_tray: true,
                 device_id: String::new(),
             });
+        if settings.server_url.trim_end_matches('/') == "https://frp.tingxin.love" {
+            settings.server_url = "https://nexgate.yunti.uno".into();
+        }
         if settings.device_id.is_empty() {
             settings.device_id = uuid::Uuid::new_v4().to_string();
         }
