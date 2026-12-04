@@ -50,6 +50,7 @@ const SITE_BASES = (process.env.SITE_BASES || "n.yunti.uno")
   .split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
 const ACME_BIN = process.env.ACME_BIN || "/root/.acme.sh/acme.sh";
 const ACME_WEBROOT = process.env.ACME_WEBROOT || "/www/wwwroot/frps-agent";
+const WILDCARD_CERT_DIR = process.env.WILDCARD_CERT_DIR || "/www/server/panel/vhost/cert/nexgate_wildcard";
 const CUSTOM_NGINX_DIR = process.env.CUSTOM_NGINX_DIR || "/www/server/panel/vhost/nginx";
 const CUSTOM_CERT_DIR = process.env.CUSTOM_CERT_DIR || "/www/server/panel/vhost/cert/custom";
 const NGINX_BIN = process.env.NGINX_BIN || (fs.existsSync("/www/server/nginx/sbin/nginx") ? "/www/server/nginx/sbin/nginx" : "nginx");
@@ -1271,10 +1272,19 @@ function siteNginxPath(domain) {
   return path.join(CUSTOM_NGINX_DIR, "zz-frp-site-" + domain + ".conf");
 }
 
-function writeSiteNginx(entry) {
+function siteCertPaths(entry) {
+  const wcFull = path.join(WILDCARD_CERT_DIR, "fullchain.pem");
+  const wcKey = path.join(WILDCARD_CERT_DIR, "privkey.pem");
+  if (entry.base === "n.yunti.uno" && fs.existsSync(wcFull) && fs.existsSync(wcKey)) {
+    return { full: wcFull, key: wcKey, wildcard: true };
+  }
   const certDir = path.join(CUSTOM_CERT_DIR, entry.domain);
-  const full = path.join(certDir, "fullchain.pem");
-  const key = path.join(certDir, "privkey.pem");
+  return { full: path.join(certDir, "fullchain.pem"), key: path.join(certDir, "privkey.pem"), wildcard: false };
+}
+function writeSiteNginx(entry) {
+  const cert = siteCertPaths(entry);
+  const full = cert.full;
+  const key = cert.key;
   const allow = Array.isArray(entry.allowIps) ? entry.allowIps : [];
   let allowConf = "";
   for (const ip of allow) allowConf += "        allow " + ip + ";\n";
@@ -1315,6 +1325,24 @@ async function removeSiteFiles(entry) {
 async function provisionSite(entry, force) {
   if (PLAT !== "linux") {
     entry.certState = "error"; entry.error = "证书自动签发仅支持 Linux"; entry.status = "error"; saveDomains(); return;
+  }
+  const wildcard = siteCertPaths(entry);
+  if (wildcard.wildcard) {
+    entry.certMode = "wildcard";
+    entry.certState = "ok";
+    entry.status = "ok";
+    entry.error = "";
+    try {
+      const cert = new crypto.X509Certificate(fs.readFileSync(wildcard.full));
+      entry.certIssuedAt = Date.now();
+      entry.certExpires = cert.validTo;
+    } catch (e) {}
+    saveDomains();
+    writeSiteNginx(entry);
+    const r = nginxReload();
+    if (!r.ok) { entry.status = "error"; entry.error = r.error; saveDomains(); return; }
+    await checkDomain(entry);
+    return;
   }
   entry.certState = "provisioning"; entry.status = "provisioning"; entry.error = ""; saveDomains();
   try {
