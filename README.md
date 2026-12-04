@@ -7,6 +7,8 @@
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0f766e)](#)
 
+默认控制台：`https://nexgate.yunti.uno` · 站点三级域名：`*.n.yunti.uno`
+
 Nexgate 是一个面向个人与小团队的反向连接网关：Windows 客户端只建立出站连接，
 平台在云端负责域名、证书、鉴权、审计与访问控制。它适合把家里的 NAS、RDP、SSH、
 游戏服务器、数据库或 Web 应用变成一个受控的公网入口，而不需要在路由器上开放入站端口。
