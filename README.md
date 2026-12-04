@@ -3,7 +3,7 @@
 > **Nexus + Gate** — 连接枢纽之门  
 > 把本机服务安全地带到公网，而不是把本机暴露到公网。
 
-[![Release](https://img.shields.io/github/v/release/thinkbugs/Nexgate?label=release)](https://github.com/thinkbugs/Nexgate/releases)
+[![Release](https://img.shields.io/badge/release-v1.1.0-0f766e)](https://github.com/thinkbugs/Nexgate/releases)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0f766e)](#)
 
