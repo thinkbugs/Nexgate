@@ -1,11 +1,7 @@
 {
-  "version": "1.1.0",
-  "notes": "Nexgate · 枢纽之门 V1.1.0：默认域名 nexgate.yunti.uno，三级域名 *.n.yunti.uno；2FA；IP 白名单；STCP/XTCP；真实服务矩阵。",
-  "pub_date": "2026-12-04T08:00:13.461Z",
+  "version": "1.1.1",
+  "notes": "Nexgate V1.1.1：登录入口用户名提示优化；忘记密码邮箱改为 nexgate@yunti.uno。",
+  "pub_date": "2026-12-04T08:50:43.035Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRK0hRQWZXOUg5eTlXTUpPTytTajF0MFZveERNVXc2bGc1a0MyNmUyRitzeHk0UmgwdjRsa01ZTEVtd05MTFQ4QnpxNFFXOXFiQjFadEp3SDRmVjQ1VEpraDU3Nm5IQ2dFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzcxMjA0CWZpbGU6TmV4Z2F0ZV8xLjEuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4xLjAKQjY3ZDZJQmFoVXZ6WlNwYlJjeEg3Qm5LaDlFYTNjRTF0Yk5xSHpoN24zb1gzaGozQWFsY0M4TFBudGgrT0YvUG85TkMvODBGc0tzS1ZmcTVmNGlZRFE9PQo=",
-      "url": "https://github.com/thinkbugs/Nexgate/releases/download/v1.1.0-yunti/Nexgate_1.1.0-x64-setup-yunti.exe"
-    }
-  }
-}
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRK0hRQWZXOUg5eTQ5M2ZtQ2lSOEYyMXFqSDlOWnlpeHV5WjhRRXpLalFjMzVkWUtsMmpxTVBIQXRwOWtvdjNMUjY5NDVvVEFRZXlXZ3NxWXJ4WjRobk5TK0tDYUhGdWdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Mzc0MTkyCWZpbGU6TmV4Z2F0ZV8xLjEuMV94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4xLjEKV3F1QXhrTFZVTkpPY01uYitURVBlMHBoTnNoYXQ0L3h0MGNCeTQyUFFZOUpLVVA2b2U4UGZCemZVZ2I4N2xKOGNGRXg5YngvS1ROVGhjazZRUVozQXc9PQo="
