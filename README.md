@@ -27,7 +27,7 @@ Nexgate 是一个面向个人与小团队的反向连接网关：Windows 客户�
 | 能力 | 说明 |
 | --- | --- |
 | 常见服务模板 | Web、RDP、SSH、NAS/SMB、数据库、游戏、摄像头、自定义 TCP/UDP |
-| 自定义三级域名 | `<prefix>.uu.tingxin.love` / `<prefix>.frp.tingxin.love`，自动申请 Let's Encrypt 证书 |
+| 自定义三级域名 | `<prefix>.n.yunti.uno`，自动申请 Let's Encrypt 证书 |
 | 设备级零信任 | frps HTTP 插件校验设备令牌、隧道令牌、代理名/类型/域名/端口/配额 |
 | 设备撤销 | 新连接立即拒绝；已有连接在下一次心跳（默认 10 秒）断开并释放端口 |
 | 两步验证 | TOTP 6 位验证码 + 8 个一次性恢复码；支持管理员重置 |
