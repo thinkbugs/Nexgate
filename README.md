@@ -3,7 +3,7 @@
 > **Nexus + Gate** — 连接枢纽之门  
 > 把本机服务安全地带到公网，而不是把本机暴露到公网。
 
-[![Release](https://img.shields.io/badge/release-v1.1.0-0f766e)](https://github.com/thinkbugs/Nexgate/releases)
+[![Release](https://img.shields.io/badge/release-v1.1.1-0f766e)](https://github.com/thinkbugs/Nexgate/releases/tag/v1.1.1-yunti)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0f766e)](#)
 
@@ -73,6 +73,10 @@ Nexgate 是一个面向个人与小团队的反向连接网关：Windows 客户�
 4. 用 systemd 托管 `frps-agent`，Nginx 反代 `/api/` 并注入 `X-Agent-Token`；
 5. 打开 `https://<你的域名>/login.html`。
 
+> 宝塔面板只用于管理 Nginx 站点与证书，不要再把 `frps_agent` 添加成「Node 项目」。
+> 宝塔项目会另行拉起 `agent.js` 并占用 `127.0.0.1:7789`，与 systemd 冲突；
+> 运行时唯一管理者应保持为 `frps-agent.service`。
+
 ```toml
 # /etc/frp/frps.toml
 transport.heartbeatTimeout = 90
@@ -106,8 +110,8 @@ npm run tauri build
 产物：
 
 ```text
-src-tauri/target/release/bundle/nsis/Nexgate_1.1.0_x64-setup.exe
-src-tauri/target/release/bundle/nsis/Nexgate_1.1.0_x64-setup.exe.sig
+src-tauri/target/release/bundle/nsis/Nexgate_1.1.1_x64-setup.exe
+src-tauri/target/release/bundle/nsis/Nexgate_1.1.1_x64-setup.exe.sig
 ```
 
 ## 更新
