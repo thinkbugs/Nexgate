@@ -1,0 +1,157 @@
+# Windows 客户端 v0.1 验证记录
+
+日期：2026-12-04
+环境：Windows 11 x64（本机 Tauri native window）↔ 腾讯云 Lighthouse `106.52.35.68`（frps 0.61.0 / Nginx / Node agent）
+
+## 结果矩阵
+
+| 项目 | 结果 | 证据 |
+| --- | --- | --- |
+| Tauri 原生窗口启动 | PASS | 自定义 titlebar、登录页、托盘应用启动 |
+| 管理员登录 | PASS | 客户端 `/api/client/v1/login` 成功；窗口进入「我的服务」 |
+| 凭据恢复 | PASS | 关闭并重新构建/启动客户端后自动恢复管理员会话 |
+| 服务模板选择 | PASS | 常用/远程办公/媒体/游戏/数据库/摄像头/自定义分类与风险标签 |
+| 本机端口探测 | PASS | 18080 返回「端口可连接」 |
+| 创建 Web 服务 + 自动证书 | PASS | `web.uu.tingxin.love`，Let's Encrypt CN 正确，有效期至 2027-03-04 |
+| frpc 子进程启动 | PASS | 客户端显示 PID；frps 侧出现代理 `web-web` |
+| HTTPS 全链路（腾讯云侧访问） | PASS | 腾讯云 TAT `curl https://web.uu...` 返回本机 HTML 200 |
+| 创建 TCP 服务 | PASS | 本机 2222 → 平台分配 remotePort 20000 |
+| TCP 全链路（腾讯云侧访问） | PASS | 腾讯云 TAT Python socket 返回 `ECHO:hello-from-tencent` |
+| 在线状态与流量 | PASS | 客户端显示在线、今日流量、证书到期时间 |
+| 删除 Web 服务 | PASS | 客户端回到 1 个服务；平台移除 Nginx/证书 |
+| 删除 TCP 服务 | PASS | 客户端回到空状态；远程端口释放 |
+| 平台最终状态 | PASS | `/api/domains` 0、`/api/proxies` 0、`/api/clients` 0 |
+| 未登录访问控制台 | PASS（平台既有） | `/frp-console.html` 302 到登录页 |
+| 普通用户角色隔离 | PASS（平台既有） | 之前已验证：admin API 403、只返回自己的站点 |
+| 设置保存 / 托盘 / 自启 | NOT RUN | v0.1 已接 UI 与插件，未做真实重启验证 |
+| 安装包构建 | PASS | NSIS `Tingxin FRP_0.1.0_x64-setup.exe`，约 7.29 MiB；release portable exe 约 13.5 MB |
+| release 便携版启动 | PASS | `target/release/tingxin-frp-desktop.exe`，`tauri://localhost` bundled assets；恢复登录并显示设置页 |
+| 安装包安装/卸载 | NOT RUN | 安装包已生成，未在本机执行安装/卸载回归 |
+| 代码签名 / SmartScreen | NOT IMPLEMENTED | v0.1 未签名 |
+| 自动更新 | NOT IMPLEMENTED | 后续 |
+| frps 用户级授权插件 | PASS | P0 已部署；共享 token 直连被拒，见下方 P0 记录 |
+| RDP/SSH/SMB/数据库真实服务 | NOT RUN | 模板与风险闸门已实现；本次用 TCP echo 验证 TCP 链路 |
+
+## P0 授权与撤销（2026-12-04）
+
+| 项目 | 结果 | 证据 |
+| --- | --- | --- |
+| 仅共享 frps token、无平台令牌 | PASS | frps `register control error: 客户端未携带平台授权令牌...` |
+| 非登记代理名 | PASS | `new proxy [evil-p0] error: 代理名称未在平台登记` |
+| 非登记远程端口 | PASS | `remote port mismatch`，代理创建失败 |
+| 设备令牌 + 隧道令牌 | PASS | 代理 `t-70012b1a` 注册成功，公网 20003 返回 `ECHO:BEFORE-REVOKE` |
+| 管理端设备列表 | PASS | `/api/devices` 返回设备、用户、IP、到期、撤销状态 |
+| 管理端授权审计 | PASS | `/api/audit` 显示 allow/deny、原因、用户/设备/proxy |
+| 撤销设备（新连接） | PASS | 撤销后 client API 401，frpc 重连被拒 `设备令牌无效或已被撤销` |
+| 撤销设备（既有连接） | PASS | 撤销后 3.3 秒心跳被拒；frpc `Pong message contains error`；代理 `offline`；20003 `ECONNREFUSED` |
+| 撤销审计归属 | PASS | `frps_ping` deny 记录包含 `@admin · device-tauri-test` |
+| 心跳参数 | PASS | 生成的 frpc 配置含 `heartbeatInterval = 10`、`heartbeatTimeout = 30` |
+| P0 UI 截图 | PASS | `desktop/p0-devices-audit.png` |
+| P0 测试清理 | PASS | 测试隧道已删除；`clientCounts=0`、`tunnels=0`、`domains=0` |
+
+P0 撤销语义：客户端 App 每 5 秒轮询，收到 401 会立即停止 frpc；服务端以 10 秒心跳为兜底，
+撤销后最迟下一次心跳断开，无法继续通过旧工作连接转发。
+
+## P1 更新、签名、安装与崩溃恢复（2026-12-04）
+
+| 项目 | 结果 | 证据 |
+| --- | --- | --- |
+| 更新清单公网可读 | PASS | `GET /updates/latest.json` 200；安装包 7.67 MiB，`application/octet-stream` |
+| 更新包签名 | PASS | Tauri 生成 `.sig`；清单含签名；上传后 sha256 与本地一致 |
+| 自动更新 0.1.1 → 0.1.2 | PASS | 客户端横幅显示 v0.1.2，下载并安装 |
+| 连续升级 → 0.1.5 | PASS | 0.1.2 → 0.1.3 → 0.1.4 → 0.1.5 均完成 |
+| 更新后自动重启 | PASS | 0.1.4 中的重启助手在安装完成后自动拉起 0.1.5（PID 10664） |
+| frpc 崩溃恢复 | PASS | 强杀 frpc 后守护线程拉起新 PID 20320；代理恢复 online，公网返回 `ECHO:AFTER-KILL-3` |
+| 并发启动去重 | PASS | 0.1.3 增加启动锁；0.1.5 登录自动连接后仅 1 个 frpc |
+| Authenticode 签名 | PASS（测试证书） | `Get-AuthenticodeSignature Status=Valid`，`CN=Tingxin FRP Test`；生产需 CA 证书 |
+| 静默安装 | PASS | 安装到 `%LOCALAPPDATA%\Tingxin FRP`，版本 0.1.1，开始菜单快捷方式与卸载项存在 |
+| 静默卸载 | PASS | 安装目录、开始菜单快捷方式、HKCU 卸载项均移除 |
+| 卸载数据清理 | PARTIAL | 默认保留 `%APPDATA%\love.tingxin.frp.desktop` 与 Windows 凭据；卸载器支持 `/DELETEAPPDATA`，凭据需先退出登录 |
+| 更新服务端清理 | PASS | 服务端仅保留 0.1.5 安装包/签名/清单；`tunnels=0`、`domains=0` |
+| 生产证书 / SmartScreen | NOT DONE | 测试使用自签名证书并临时信任；正式分发必须换 CA 代码签名证书 |
+
+P1 更新链路：`tauri-plugin-updater` 校验 minisign 签名；NSIS 静默/passive 安装；安装前部署
+独立 PowerShell 重启助手，等待文件版本变为目标版本后重新启动，避免安装器终止进程后不拉起。
+更新失败或签名不匹配时客户端不会执行安装。
+
+## P2 安全与真实服务（2026-12-04）
+
+| 项目 | 结果 | 证据 |
+| --- | --- | --- |
+| 2FA 绑定 | PASS | 生成 secret/otpauth，输入 TOTP 启用；返回 8 个一次性恢复码 |
+| 2FA 登录 | PASS | 无验证码 401 `need2fa=true`；使用下一时间窗 TOTP 登录 200 |
+| 2FA 防重放 | PASS | 同一 TOTP 第二次登录 401 |
+| 2FA 管理 | PASS | 校验密码+验证码关闭；管理员 `reset2fa` 后可直接登录 |
+| IP 白名单（TCP） | PASS | 白名单仅 `127.0.0.1`：本机直连公网端口 `ECONNRESET`，服务器侧返回 `ALLOWED:SERVER` |
+| 真实 MySQL | PASS | 8.4.11 初始握手，协议版本 10 |
+| 真实 RDP | PASS | 服务器侧收到 `030000130ed0000012340002` |
+| 真实 SMB/NAS | PASS | 服务器侧收到 SMB2 `fe534d42` 响应 |
+| STCP | PASS | 所有者+访问端双 frpc，访问端 10088 返回 `ALLOWED:STCP` |
+| XTCP | PARTIAL | 所有者/访问端配置生成并启动成功；NAT/UDP 打洞在当前网络超时 |
+| SSH 真实服务 | NOT RUN | 本机未安装 OpenSSH Server；TCP 路径与 RDP/SMB 相同 |
+| 游戏端口真实服务 | NOT RUN | 本机无游戏服务端；TCP/UDP 路径已由其他服务覆盖 |
+| HTTP IP 白名单 | NOT RUN | 已写入站点 Nginx allow/deny，未创建真实 HTTPS 站点复测 |
+| 2FA Web UI | PASS | 控制台「两步验证」模态可打开、生成 secret 与 otpauth URI，状态文案正确 |
+| 0.2.0 最终安装 | PASS | 静默安装版本 0.2.0；开始菜单与卸载项存在；`/updates/latest.json` 指向 0.2.0 |
+
+P2 说明：2FA 使用 SHA1/6 位/30 秒 TOTP，恢复码只存 SHA-256，成功使用后即失效；同一时间步
+不可重复登录。IP 白名单支持 IPv4/CIDR，TCP 由 frps `NewUserConn` 校验，HTTP 由站点 Nginx
+`allow/deny` 校验。STCP 可直接使用；XTCP 依赖 UDP 7000/NAT 打洞，部署时需额外放行并验证。
+0.1.5 安装包用自签名证书验证过 Authenticode；0.2.0 只含 minisign 更新签名，正式分发前
+需用 CA 证书重新构建。
+
+## 关键原始输出
+
+- `web.uu.tingxin.love` 证书：
+  `subject=CN=web.uu.tingxin.love`，`notAfter=Mar 4 03:27:15 2027 GMT`
+- 腾讯云访问 HTTPS 返回：
+  `Tingxin FRP Desktop OK` / `Windows client -> frps -> HTTPS domain`
+- 腾讯云访问 TCP 20000 返回：
+  `b'ECHO:hello-from-tencent'`
+- 删除后平台：
+  `domains=[]`、`proxies=[]`、`clients=[]`
+- P0 撤销链路：
+  `2026-12-04T05:11:10Z device_revoke`
+  `2026-12-04T05:11:13Z frps_ping deny 设备令牌无效或已被撤销`
+  frpc：`Pong message contains error: 设备令牌无效或已被撤销`
+  dashboard：`t-70012b1a status=offline lastCloseTime=12-04 13:11:13`
+  公网 20003：`ECONNREFUSED`
+- P0 最终状态：
+  `clientCounts=0`、`proxyTypeCount.tcp=0`、`tunnels.json=0`、`domains.json=0`
+- P1 更新清单：
+  `latest.json version=0.1.5`，`Tingxin-FRP_0.1.5_x64-setup.exe` 8,042,072 bytes
+- P1 自动重启：
+  `0.1.5` 安装后进程 `tingxin-frp-desktop PID 10664` 自动出现，随后 `frpc PID 19848` 自动连接
+- P1 崩溃恢复日志：
+  `[client] frpc 已退出` → `[client] 自动重启 frpc pid=20884` → `start proxy success`
+- P1 安装/卸载：
+  安装后 `dirExists=True`、`shortcutExists=True`、`uninstallEntry=True`；
+  卸载后 `dirExists=False`、`shortcutExists=False`、`uninstallEntry=False`
+- P1 签名：
+  `Status=Valid`，`Subject=CN=Tingxin FRP Test, O=Tingxin`，时间戳 DigiCert
+- P2 2FA：
+  `{"enable":true,"loginWithNext":200,"reset2fa":true,"loginAfterReset":200}`
+  无验证码：`401/true`；同一验证码重放：`401`
+- P2 白名单：
+  本机 `ECONNRESET`；服务器侧 `b'ALLOWED:SERVER'`
+- P2 真实服务：
+  `MYSQL proto=10 version=8.4.11`
+  `RDP reply=030000130ed0000012340002`
+  `SMB reply=00000048fe534d42`
+- P2 STCP：
+  `ALLOWED:STCP`
+- P2 XTCP：
+  所有者/访问端 `start proxy success` / `start visitor success`；本地 10089 `TIMEOUT`（NAT/UDP）
+
+## 测试安全注记
+
+自动化 UI 验证期间曾误触创建一个临时 RDP 预设（公网 20000 → 本机 3389），未进行任何实际 RDP
+登录测试。发现后已立即停止 frpc、删除隧道并重启 frps 关闭残留连接；最终服务端恢复为
+`domains=[]`、`tunnels=[]`、`proxies=[]`、`clients=[]`。本机 RDP 服务仍监听 3389，但已无公网
+映射。该事件也说明 frps 用户级授权插件和更严格的创建确认是正式版 P0。
+
+## 结论
+
+Windows 客户端已打通“本机服务 → frpc → frps → 自定义 HTTPS 域名 / 公网 TCP 端口”的真实链路，
+且删除服务能回收 Nginx、证书与隧道记录。P0 授权/撤销与 P1 更新/崩溃恢复/安装卸载已实测；
+正式对外前仍需 CA 代码签名证书，并完成 P2 真实服务矩阵、IP allowlist、STCP/XTCP 与 2FA。
