@@ -47,6 +47,7 @@
 | 撤销审计归属 | PASS | `frps_ping` deny 记录包含 `@admin · device-tauri-test` |
 | 心跳参数 | PASS | 生成的 frpc 配置含 `heartbeatInterval = 10`、`heartbeatTimeout = 30` |
 | P0 UI 截图 | PASS | `desktop/p0-devices-audit.png` |
+| 默认域名切换 | PASS | `https://nexgate.yunti.uno` 证书 CN 正确、登录页 200；站点后缀 `n.yunti.uno` |
 | P0 测试清理 | PASS | 测试隧道已删除；`clientCounts=0`、`tunnels=0`、`domains=0` |
 
 P0 撤销语义：客户端 App 每 5 秒轮询，收到 401 会立即停止 frpc；服务端以 10 秒心跳为兜底，
