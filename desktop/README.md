@@ -74,7 +74,7 @@ npx tauri build --bundles nsis --config tauri.signing.conf.json
 
 ## 登录与数据
 
-- 登录地址默认 `https://frp.tingxin.love`，使用平台账号；
+- 登录地址默认 `https://nexgate.yunti.uno`，使用平台账号；
 - 客户端令牌保存在 Windows Credential Manager（服务名 `nexgate-client`），
   密码不落盘；
 - 设备 ID 保存在 `%APPDATA%/<app-data-dir>/settings.json`；
@@ -118,7 +118,7 @@ Tauri 2 (Svelte/TS) ──invoke──▶ Rust AppState
 ## 已验证（v1.1.0）
 
 - Windows 原生窗口登录、重启后凭据恢复；
-- 通过客户端创建 `web.uu.tingxin.love` 站点，Let's Encrypt 证书签发成功；
+- 通过客户端创建 `web.n.yunti.uno` 站点，Let's Encrypt 证书签发成功；
 - 本机 `python -m http.server 18080` 经 frpc → frps → Nginx，腾讯云侧 curl HTTPS 返回 200；
 - 通过客户端创建自定义 TCP 隧道（本机 2222 → 公网 20000），腾讯云侧 Python socket
   返回 `ECHO:hello-from-tencent`；
