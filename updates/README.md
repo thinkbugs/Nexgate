@@ -3,8 +3,8 @@
 客户端通过 GitHub 读取更新清单：
 
 - `https://raw.githubusercontent.com/thinkbugs/Nexgate/main/updates/latest.json`
-- `https://raw.githubusercontent.com/thinkbugs/Nexgate/main/updates/Nexgate_<version>_x64-setup.exe`
-- `https://raw.githubusercontent.com/thinkbugs/Nexgate/main/updates/Nexgate_<version>_x64-setup.exe.sig`
+- `https://raw.githubusercontent.com/thinkbugs/Nexgate/main/updates/Nexgate_1.1.0-x64-setup-yunti.exe`
+- `https://raw.githubusercontent.com/thinkbugs/Nexgate/main/updates/Nexgate_1.1.0-x64-setup-yunti.exe.sig`
 
 ## 1. 构建签名安装包
 
@@ -30,7 +30,7 @@ npx tauri build --bundles nsis --config tauri.signing.conf.json
   "platforms": {
     "windows-x86_64": {
       "signature": "<contents of .sig>",
-      "url": "https://raw.githubusercontent.com/thinkbugs/Nexgate/main/updates/Nexgate_1.1.0_x64-setup.exe"
+      "url": "https://raw.githubusercontent.com/thinkbugs/Nexgate/main/updates/Nexgate_1.1.0-x64-setup-yunti.exe"
     }
   }
 }
@@ -41,7 +41,7 @@ npx tauri build --bundles nsis --config tauri.signing.conf.json
 只保留当前版本三件套：安装包、`.sig`、`latest.json`。提交前核对 sha256：
 
 ```bash
-sha256sum latest.json Nexgate_1.1.0_x64-setup.exe Nexgate_1.1.0_x64-setup.exe.sig
+sha256sum latest.json Nexgate_1.1.0-x64-setup-yunti.exe Nexgate_1.1.0-x64-setup-yunti.exe.sig
 ```
 
 ## 4. 验收
