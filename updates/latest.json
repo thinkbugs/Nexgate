@@ -1,10 +1,10 @@
 {
   "version": "1.1.0",
-  "notes": "Nexgate · 枢纽之门 V1.1.0：品牌升级；2FA；IP 白名单；STCP/XTCP；真实 RDP/SMB/MySQL/SSH/游戏服务验证。",
-  "pub_date": "2026-12-04T07:12:16.987Z",
+  "notes": "Nexgate · 枢纽之门 V1.1.0：默认域名 nexgate.yunti.uno，三级域名 *.n.yunti.uno；2FA；IP 白名单；STCP/XTCP；真实服务矩阵。",
+  "pub_date": "2026-12-04T08:00:13.461Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRK0hRQWZXOUg5eXdXcml3V1lIbitPaWVvUFpSUzBiWHJSbVVSZGtxNjdUTkc2UHIvdzcxYWZjOVRSZlJ0UG1KZHBDSS9ick5WdCtCT0dqSmJpK3d6MWQrbXVrSnNWU1FnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzY4MzI5CWZpbGU6TmV4Z2F0ZV8xLjEuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4xLjAKNlNvcGlMWk5sZ1BLWXZ0L0Y2UHRzRDZQSmVmbVNWUTdiTFArbEFEdHJreFdrWUJCTlVsVitENE9CckZvL2lMZTV6RmNod2FFeUZ5Z2lPVjRGMFpTQlE9PQo=",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRK0hRQWZXOUg5eTlXTUpPTytTajF0MFZveERNVXc2bGc1a0MyNmUyRitzeHk0UmgwdjRsa01ZTEVtd05MTFQ4QnpxNFFXOXFiQjFadEp3SDRmVjQ1VEpraDU3Nm5IQ2dFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzcxMjA0CWZpbGU6TmV4Z2F0ZV8xLjEuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4xLjAKQjY3ZDZJQmFoVXZ6WlNwYlJjeEg3Qm5LaDlFYTNjRTF0Yk5xSHpoN24zb1gzaGozQWFsY0M4TFBudGgrT0YvUG85TkMvODBGc0tzS1ZmcTVmNGlZRFE9PQo=",
       "url": "https://github.com/thinkbugs/Nexgate/releases/download/v1.1.0/Nexgate_1.1.0_x64-setup.exe"
     }
   }
