@@ -151,8 +151,8 @@ templates/               frps/systemd/install 模板
 ## 限制
 
 - 生产分发需要 CA 代码签名证书；[`desktop/scripts/sign-windows.ps1`](desktop/scripts/sign-windows.ps1)
-  与 [`desktop/tauri.signing.conf.json`](desktop/tauri.signing.conf.json) 已接好，缺证书时构建会失败，
-  避免误发未签名版本；
+  与 [`desktop/tauri.signing.conf.json`](desktop/tauri.signing.conf.json) 已接好；CI 在提供
+  `WINDOWS_CERT_PFX` 时执行 Authenticode，未提供时只产出 minisign 更新包，不应对外分发；
 - XTCP 的可用性取决于双方 NAT 类型与 UDP 连通性，平台无法保证所有网络都能打洞；
 - 当前以 Windows 客户端为主，Linux/macOS 仅提供服务端与 CLI 配置能力。
 
