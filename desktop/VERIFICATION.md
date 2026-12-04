@@ -30,7 +30,7 @@
 | 代码签名 / SmartScreen | NOT IMPLEMENTED | v0.1 未签名 |
 | 自动更新 | NOT IMPLEMENTED | 后续 |
 | frps 用户级授权插件 | PASS | P0 已部署；共享 token 直连被拒，见下方 P0 记录 |
-| RDP/SSH/SMB/数据库真实服务 | NOT RUN | 模板与风险闸门已实现；本次用 TCP echo 验证 TCP 链路 |
+| RDP/SSH/SMB/数据库真实服务 | PASS | 见 P2 章节：RDP、SMB、MySQL、SSH、OpenTTD 真实服务矩阵 |
 
 ## P0 授权与撤销（2026-12-04）
 
