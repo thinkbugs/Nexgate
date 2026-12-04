@@ -317,8 +317,8 @@ function totpCode(secret, step) {
 }
 function newTotpSecret() { return base32Encode(crypto.randomBytes(20)); }
 function totpUri(user, secret) {
-  const label = encodeURIComponent("Tingxin FRP:" + user.username);
-  const issuer = encodeURIComponent("Tingxin FRP");
+  const label = encodeURIComponent("Nexgate:" + user.username);
+  const issuer = encodeURIComponent("Nexgate");
   return "otpauth://totp/" + label + "?secret=" + secret + "&issuer=" + issuer + "&algorithm=SHA1&digits=6&period=30";
 }
 function totpStepFor(secret, code) {

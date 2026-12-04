@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-frps-agent — 服务端本地控制代理（零依赖，Python 3.7+）
+Nexgate Agent — 服务端本地控制代理（零依赖，Python 3.7+）
 ---------------------------------------------------------------
 浏览器无法直接管理本机 frps 进程 / systemd 服务。本代理在本机监听一个
 回环端口，暴露 REST API，供 frps 管理端页面调用，从而启动 / 停止 /
@@ -189,7 +189,7 @@ def current_version():
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "frps-agent/1.0.0"
+    server_version = "nexgate-agent/1.1.0"
 
     def log_message(self, *a):
         pass
@@ -221,7 +221,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(401, {"ok": False, "msg": "unauthorized"})
         if p == "/":
             return self._send(200, {
-                "name": "frps-agent", "version": "1.0.0", "platform": PLAT,
+                "name": "nexgate-agent", "version": "1.1.0", "platform": PLAT,
                 "endpoints": ["GET /api/health", "GET /api/status", "GET /api/version",
                               "GET /api/logs?lines=200", "POST /api/start", "POST /api/stop",
                               "POST /api/restart", "POST /api/service/enable", "POST /api/service/disable"],
@@ -266,7 +266,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    print("frps-agent listening on http://127.0.0.1:%d" % PORT)
+    print("Nexgate Agent listening on http://127.0.0.1:%d" % PORT)
     print("platform=%s bin=%s config=%s service=%s" % (PLAT, FRPS_BIN, FRPS_CONFIG, FRPS_SERVICE))
     print("仅监听本机回环地址；请勿将端口暴露到公网。")
     try:
