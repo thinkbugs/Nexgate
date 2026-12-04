@@ -1,0 +1,31 @@
+# frps.toml —— frp 服务端配置模板
+# 适用版本：frp >= v0.52.0（该版本起配置文件由 frps.ini 改为 frps.toml）
+# 部署路径：/etc/frp/frps.toml
+
+# frpc 连接端口（必须在云控制台防火墙 + 系统防火墙放行）
+bindPort = 7000
+
+# 域名 / HTTP 反向代理入口（用域名访问内网 Web 服务时需要）
+vhostHTTPPort  = 80
+vhostHTTPSPort = 443
+
+# 鉴权：frpc 端 auth.token 必须与此一致
+auth.method = "token"
+auth.token  = "请替换成高强度随机字符串"
+
+# 传输
+transport.tcpMux = true
+
+# 管理面板（7500 建议只对本机 / 内网开放，不要直接暴露公网）
+webServer.addr     = "127.0.0.1"
+webServer.port     = 7500
+webServer.user     = "admin"
+webServer.password = "请替换成强密码"
+
+# 日志
+log.to      = "/var/log/frps.log"
+log.level   = "info"
+log.maxDays = 7
+
+# 可选：限制客户端可用端口范围，避免占用任意端口
+# allowPorts = [{ start = 20000, end = 20100 }]

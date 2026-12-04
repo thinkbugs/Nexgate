@@ -1,0 +1,23 @@
+# /etc/systemd/system/frps.service
+# Linux (systemd) 守护单元 —— frp 服务端
+# 安装：
+#   sudo cp frps.service /etc/systemd/system/frps.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now frps
+#   systemctl status frps
+[Unit]
+Description=frp server (frps)
+After=network.target syslog.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=root
+# 按实际路径修改
+ExecStart=/usr/local/bin/frps -c /etc/frp/frps.toml
+Restart=always
+RestartSec=5s
+LimitNOFILE=1048576
+
+[Install]
+WantedBy=multi-user.target
