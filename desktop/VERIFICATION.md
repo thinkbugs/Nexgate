@@ -87,16 +87,16 @@ P1 更新链路：`tauri-plugin-updater` 校验 minisign 签名；NSIS 静默/pa
 | 真实 RDP | PASS | 服务器侧收到 `030000130ed0000012340002` |
 | 真实 SMB/NAS | PASS | 服务器侧收到 SMB2 `fe534d42` 响应 |
 | STCP | PASS | 所有者+访问端双 frpc，访问端 10088 返回 `ALLOWED:STCP` |
-| XTCP | PARTIAL | 所有者/访问端配置生成并启动成功；NAT/UDP 打洞在当前网络超时 |
-| SSH 真实服务 | NOT RUN | 本机未安装 OpenSSH Server；TCP 路径与 RDP/SMB 相同 |
-| 游戏端口真实服务 | NOT RUN | 本机无游戏服务端；TCP/UDP 路径已由其他服务覆盖 |
-| HTTP IP 白名单 | NOT RUN | 已写入站点 Nginx allow/deny，未创建真实 HTTPS 站点复测 |
+| XTCP | PASS | 服务器侧 Linux frpc visitor 跨 NAT 打洞成功，返回 `XTCP:FROM-SERVER` |
+| SSH 真实服务 | PASS | OpenSSH for Windows 10.4 监听 2222，隧道返回 `SSH-2.0-OpenSSH_for_Windows_10.4` |
+| 游戏端口真实服务 | PASS | OpenTTD 15.3 dedicated 监听 3979，UDP 发现包经隧道返回 `030001` |
+| HTTP IP 白名单 | PASS | 白名单站点：本机 HTTPS 403；服务器侧 HTTPS 200 `NEXGATE_ALLOW_OK` |
 | 2FA Web UI | PASS | 控制台「两步验证」模态可打开、生成 secret 与 otpauth URI，状态文案正确 |
-| 0.2.0 最终安装 | PASS | 静默安装版本 0.2.0；开始菜单与卸载项存在；`/updates/latest.json` 指向 0.2.0 |
+| V1.1.0 最终安装 | PASS | 静默安装版本 1.1.0；Nexgate 图标/品牌/开始菜单/卸载项正确；GitHub Release 已发布 |
 
 P2 说明：2FA 使用 SHA1/6 位/30 秒 TOTP，恢复码只存 SHA-256，成功使用后即失效；同一时间步
 不可重复登录。IP 白名单支持 IPv4/CIDR，TCP 由 frps `NewUserConn` 校验，HTTP 由站点 Nginx
-`allow/deny` 校验。STCP 可直接使用；XTCP 依赖 UDP 7000/NAT 打洞，部署时需额外放行并验证。
+`allow/deny` 校验。STCP 与 XTCP 均已端到端验证；XTCP 仍受双方 NAT 类型影响，不能保证所有网络可打洞。
 0.1.5 安装包用自签名证书验证过 Authenticode；0.2.0 只含 minisign 更新签名，正式分发前
 需用 CA 证书重新构建。
 
@@ -141,7 +141,7 @@ P2 说明：2FA 使用 SHA1/6 位/30 秒 TOTP，恢复码只存 SHA-256，成功
 - P2 STCP：
   `ALLOWED:STCP`
 - P2 XTCP：
-  所有者/访问端 `start proxy success` / `start visitor success`；本地 10089 `TIMEOUT`（NAT/UDP）
+  服务器 visitor `establishing nat hole connection successful`；访问端返回 `b'XTCP:FROM-SERVER'`
 
 ## 测试安全注记
 
@@ -154,4 +154,4 @@ P2 说明：2FA 使用 SHA1/6 位/30 秒 TOTP，恢复码只存 SHA-256，成功
 
 Windows 客户端已打通“本机服务 → frpc → frps → 自定义 HTTPS 域名 / 公网 TCP 端口”的真实链路，
 且删除服务能回收 Nginx、证书与隧道记录。P0 授权/撤销与 P1 更新/崩溃恢复/安装卸载已实测；
-正式对外前仍需 CA 代码签名证书，并完成 P2 真实服务矩阵、IP allowlist、STCP/XTCP 与 2FA。
+V1.1.0 已完成 P2 真实服务矩阵、IP allowlist、STCP/XTCP 与 2FA；正式对外前仍需 CA 代码签名证书。
