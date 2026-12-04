@@ -46,7 +46,7 @@ const TOKEN = process.env.AGENT_TOKEN || "";
 const STORE_DIR = process.env.AGENT_STORE_DIR || (PLAT === "linux" ? "/var/lib/frps-agent" : path.join(os.tmpdir(), "frps-agent"));
 const PUBLIC_IP = process.env.FRPS_PUBLIC_IP || "";
 const PUBLIC_HOST = process.env.FRPS_PUBLIC_HOST || "";
-const SITE_BASES = (process.env.SITE_BASES || "uu.tingxin.love,frp.tingxin.love")
+const SITE_BASES = (process.env.SITE_BASES || "n.yunti.uno")
   .split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
 const ACME_BIN = process.env.ACME_BIN || "/root/.acme.sh/acme.sh";
 const ACME_WEBROOT = process.env.ACME_WEBROOT || "/www/wwwroot/frps-agent";
@@ -377,7 +377,7 @@ function ensureAdminUsers() {
     saveUsers();
     try {
       fs.writeFileSync("/root/frp-console-web-login.txt",
-        "URL: https://frp.tingxin.love/login.html\nUsername: " + name + "\nPassword: " + pw +
+        "URL: https://nexgate.yunti.uno/login.html\nUsername: " + name + "\nPassword: " + pw +
         "\nGenerated: " + new Date().toISOString() + "\n");
       fs.chmodSync("/root/frp-console-web-login.txt", 0o600);
     } catch (e) {}
@@ -566,7 +566,7 @@ function newSession(user, remember) {
 }
 function useSecureCookie(req) {
   return /https/i.test(String(req.headers["x-forwarded-proto"] || "")) ||
-    !!req.socket.encrypted || String(req.headers.host || "").indexOf("frp.tingxin.love") >= 0;
+    !!req.socket.encrypted || String(req.headers.host || "").indexOf("nexgate.yunti.uno") >= 0;
 }
 function setSessionCookie(req, res, sid, ttl) {
   res.setHeader("Set-Cookie", SESSION_COOKIE + "=" + sid + "; HttpOnly; SameSite=Lax; Path=/; Max-Age=" +
@@ -1127,7 +1127,7 @@ function siteFrpcConfig(entry) {
   const text = readConfigText();
   const token = parseTomlValue(text, "auth.token") || "";
   const port = parseTomlValue(text, "bindPort") || "7000";
-  const host = PUBLIC_HOST || "frp.tingxin.love";
+  const host = PUBLIC_HOST || "nexgate.yunti.uno";
   return "# " + entry.domain + "\n" +
     "serverAddr = " + JSON.stringify(host) + "\n" +
     "serverPort = " + port + "\n" +
@@ -1179,7 +1179,7 @@ function frpcConfigForTunnels(tunnels, rawClientToken) {
   const text = readConfigText();
   const token = parseTomlValue(text, "auth.token") || "";
   const port = parseTomlValue(text, "bindPort") || "7000";
-  const host = PUBLIC_HOST || "frp.tingxin.love";
+  const host = PUBLIC_HOST || "nexgate.yunti.uno";
   let out = "serverAddr = " + JSON.stringify(host) + "\n" +
     "serverPort = " + port + "\n" +
     "auth.method = \"token\"\n" +
@@ -1788,8 +1788,8 @@ function clientTunnelView(t, proxies) {
     });
   }
   return Object.assign(base, {
-    status, publicAddress: (PUBLIC_HOST || "frp.tingxin.love") + ":" + t.remotePort,
-    publicHost: PUBLIC_HOST || "frp.tingxin.love", publicPort: t.remotePort || 0,
+    status, publicAddress: (PUBLIC_HOST || "nexgate.yunti.uno") + ":" + t.remotePort,
+    publicHost: PUBLIC_HOST || "nexgate.yunti.uno", publicPort: t.remotePort || 0,
     certState: "", certExpires: "", dns: "", client: p ? (p.client || p.clientVersion || "") : "",
     proxyActive: !!p, error: "", trafficIn: p ? (p.todayTrafficIn || 0) : 0,
     trafficOut: p ? (p.todayTrafficOut || 0) : 0,
@@ -1961,7 +1961,7 @@ async function handleClientApi(req, res, url, p) {
     const text = readConfigText();
     const token = parseTomlValue(text, "auth.token") || "";
     const port = parseTomlValue(text, "bindPort") || "7000";
-    const host = PUBLIC_HOST || "frp.tingxin.love";
+    const host = PUBLIC_HOST || "nexgate.yunti.uno";
     const content = "serverAddr = " + JSON.stringify(host) + "\n" +
       "serverPort = " + port + "\n" +
       "auth.method = \"token\"\n" +

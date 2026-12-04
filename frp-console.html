@@ -780,7 +780,7 @@ body.role-user .side-foot{display:none}
 
         <div class="callout" style="margin:0 0 14px">
           <div class="emj"><svg class="i i-lg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
-          <div>访问地址会自动落在 <span class="mono">*.uu.tingxin.love</span> 或 <span class="mono">*.frp.tingxin.love</span> 下。泛解析已配置，提交后系统自动申请证书、写入 Nginx 并生成 frpc 配置；你只需在本地服务启动后运行 frpc。<small>证书签发通常需要 10–30 秒，期间状态为「签发中」。</small></div>
+          <div>访问地址会自动落在 <span class="mono">*.n.yunti.uno</span> 或 <span class="mono">*.n.yunti.uno</span> 下。泛解析已配置，提交后系统自动申请证书、写入 Nginx 并生成 frpc 配置；你只需在本地服务启动后运行 frpc。<small>证书签发通常需要 10–30 秒，期间状态为「签发中」。</small></div>
         </div>
 
         <div class="toolbar">
@@ -1176,7 +1176,7 @@ body.role-user .side-foot{display:none}
       <div class="field-row">
         <div class="field">
           <label>域名前缀 <span class="req">*</span></label>
-          <div class="prefix-input"><input id="fSitePrefix" placeholder="例如 alice" autocomplete="off" maxlength="30"><span id="fSiteSuffix">.uu.tingxin.love</span></div>
+          <div class="prefix-input"><input id="fSitePrefix" placeholder="例如 alice" autocomplete="off" maxlength="30"><span id="fSiteSuffix">.n.yunti.uno</span></div>
           <div class="hint">小写字母、数字或短横线，1–30 位。</div>
         </div>
         <div class="field">
@@ -1206,7 +1206,7 @@ body.role-user .side-foot{display:none}
       </div>
       <div class="field">
         <label>访问预览</label>
-        <div class="preview-box" id="sitePreview">https://alice.uu.tingxin.love → 127.0.0.1:3000</div>
+        <div class="preview-box" id="sitePreview">https://alice.n.yunti.uno → 127.0.0.1:3000</div>
       </div>
       <div class="callout" style="margin:0;padding:11px 13px">
         <div class="emj"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></div>
@@ -1405,7 +1405,7 @@ body.role-user .side-foot{display:none}
   var FRPS_HOST="frps.example.com";       // frps public node (sample)
   var LIVE=false, HAS_LIVE=false, SERVER=null, LIVE_STATUS=null, LIVE_METRICS=null, CURRENT_RANGE="24h", CURRENT_UNIT="GB";
   var PUBLIC_HOST="", PUBLIC_IP="", DEMO=null;
-  var AUTH={user:null,role:"user",users:[],bases:["uu.tingxin.love","frp.tingxin.love"]};
+  var AUTH={user:null,role:"user",users:[],bases:["n.yunti.uno"]};
   var DEVICES=[], AUDIT=[];
   var pwdTarget=null, siteCfgText="";
   function isAdmin(){return AUTH.role==="admin";}
@@ -2255,7 +2255,7 @@ body.role-user .side-foot{display:none}
   if($("#domSearch")) $("#domSearch").addEventListener("input",function(e){ dFilters.q=e.target.value; renderDomains(); });
   if($("#copyDnsBtn")) $("#copyDnsBtn").addEventListener("click",function(){
     var ip=PUBLIC_IP||"服务器公网 IP";
-    copyText("# 泛解析已配置，无需逐条添加\n*.uu.tingxin.love   IN  A  "+ip+"\n*.frp.tingxin.love  IN  A  "+ip+"\n\n# 泛域名证书由平台按站点自动签发（HTTP-01）");
+    copyText("# 泛解析已配置，无需逐条添加\n*.n.yunti.uno   IN  A  "+ip+"\n*.n.yunti.uno  IN  A  "+ip+"\n\n# 泛域名证书由平台按站点自动签发（HTTP-01）");
     toast("已复制泛解析指引");
   });
 
@@ -2273,7 +2273,7 @@ body.role-user .side-foot{display:none}
     var p=$("#fSitePrefix")?$("#fSitePrefix").value.trim().toLowerCase():"";
     var ip=$("#fSiteIP")?$("#fSiteIP").value.trim():"127.0.0.1";
     var port=$("#fSitePort")?$("#fSitePort").value.trim():"";
-    if($("#fSiteSuffix")) $("#fSiteSuffix").textContent=siteSuffix()||"."+(AUTH.bases[0]||"uu.tingxin.love");
+    if($("#fSiteSuffix")) $("#fSiteSuffix").textContent=siteSuffix()||"."+(AUTH.bases[0]||"n.yunti.uno");
     if($("#sitePreview")) $("#sitePreview").innerHTML=(p?'https://<b>'+esc(p+siteSuffix())+'</b>':'https://<b>前缀'+esc(siteSuffix())+'</b>')+' → '+esc(ip||"127.0.0.1")+':'+esc(port||"端口");
   }
   function openSiteModal(){
