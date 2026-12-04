@@ -1,6 +1,6 @@
 [package]
 name = "nexgate-desktop"
-version = "1.1.0"
+version = "1.1.1"
 description = "Tingxin FRP Windows client"
 authors = ["Tingxin"]
 edition = "2021"
