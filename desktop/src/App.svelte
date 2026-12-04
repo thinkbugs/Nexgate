@@ -13,14 +13,14 @@
   } from "./lib/types";
 
   const DEFAULT_SETTINGS: Settings = {
-    serverUrl: "https://frp.tingxin.love",
+    serverUrl: "https://nexgate.yunti.uno",
     autoStart: false,
     autoConnect: true,
     minimizeToTray: true,
     deviceId: "",
   };
   const EMPTY_FRPC: FrpcStatus = { running: false, pid: null, startedAt: null, lastError: "", logs: [] };
-  const BASES = ["uu.tingxin.love", "frp.tingxin.love"];
+  const BASES = ["n.yunti.uno"];
   const CATS = ["全部", ...CATEGORIES];
 
   let booting = true;
@@ -651,7 +651,7 @@
             <a href={settings.serverUrl + "/login.html"} onclick={(e) => { e.preventDefault(); openConsole(); }} class="muted-link">网页控制台</a>
           </div>
           {#if advancedServer}
-            <label class="fld"><span>服务端地址</span><input bind:value={loginServer} placeholder="https://frp.tingxin.love" autocomplete="url" /></label>
+            <label class="fld"><span>服务端地址</span><input bind:value={loginServer} placeholder="https://nexgate.yunti.uno" autocomplete="url" /></label>
           {/if}
           <button class="btn primary login-btn" onclick={login} disabled={loginBusy}>
             {#if loginBusy}<span class="spinner"></span>正在登录{:else}进入连接器 <Icon name="chevron" size={15} />{/if}
