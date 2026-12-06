@@ -1,0 +1,99 @@
+name: build-macos
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, e.g. v1.1.1-macos"
+        required: true
+        default: "v1.1.1-macos"
+  push:
+    tags:
+      - "v*-macos"
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    runs-on: macos-14
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Fetch universal frpc
+        run: |
+          set -euo pipefail
+          curl -fL https://github.com/fatedier/frp/releases/download/v0.61.0/frp_0.61.0_darwin_arm64.tar.gz -o arm64.tgz
+          curl -fL https://github.com/fatedier/frp/releases/download/v0.61.0/frp_0.61.0_darwin_amd64.tar.gz -o amd64.tgz
+          tar xzf arm64.tgz
+          tar xzf amd64.tgz
+          mkdir -p src-tauri/resources
+          lipo -create \
+            frp_0.61.0_darwin_arm64/frpc \
+            frp_0.61.0_darwin_amd64/frpc \
+            -output src-tauri/resources/frpc
+          chmod +x src-tauri/resources/frpc
+          file src-tauri/resources/frpc
+          lipo -info src-tauri/resources/frpc
+
+      - run: npm ci
+
+      - name: Generate Nexgate icons
+        run: npx tauri icon src-tauri/app-icon.svg
+
+      - name: Build universal macOS app
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          npx tauri build \
+            --target universal-apple-darwin \
+            --bundles dmg,app \
+            --config src-tauri/tauri.macos.conf.json
+
+      - name: Collect release artifacts
+        run: |
+          set -euo pipefail
+          B=src-tauri/target/universal-apple-darwin/release/bundle
+          mkdir -p ../release-assets
+          DMG=$(find "$B/dmg" -name '*.dmg' | head -1)
+          APP=$(find "$B/macos" -name '*.app.tar.gz' | head -1)
+          test -n "$DMG"
+          test -n "$APP"
+          cp "$DMG" ../release-assets/Nexgate_1.1.1-macos-universal.dmg
+          cp "$APP" ../release-assets/Nexgate_1.1.1-macos.app.tar.gz
+          cp "$APP.sig" ../release-assets/Nexgate_1.1.1-macos.app.tar.gz.sig
+          ls -lh ../release-assets
+          shasum -a 256 ../release-assets/*
+
+      - name: Publish macOS release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: Nexgate V1.1.1 · macOS
+          body: |
+            ## Nexgate V1.1.1 macOS
+
+            - Universal DMG，支持 Apple Silicon 与 Intel Mac
+            - 与 Windows 1.1.1 功能一致：服务模板、HTTP/TCP/UDP、设备授权、IP 白名单、2FA、撤销与审计
+            - 内置 universal frpc 0.61.0
+            - macOS 10.15+
+            - 未使用 Apple Developer ID 签名，首次打开需右键「打开」或在系统设置中允许
+          files: |
+            release-assets/Nexgate_1.1.1-macos-universal.dmg
+            release-assets/Nexgate_1.1.1-macos.app.tar.gz
+            release-assets/Nexgate_1.1.1-macos.app.tar.gz.sig
+          fail_on_unmatched_files: true
