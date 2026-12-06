@@ -1,11 +1,19 @@
 {
   "version": "1.1.1",
-  "notes": "Nexgate V1.1.1：登录入口用户名提示优化；忘记密码邮箱改为 nexgate@yunti.uno。",
+  "notes": "Nexgate V1.1.1：新增 macOS Universal 客户端；登录入口文案优化。",
   "pub_date": "2026-12-04T08:50:43.035Z",
   "platforms": {
     "windows-x86_64": {
       "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRK0hRQWZXOUg5eTQ5M2ZtQ2lSOEYyMXFqSDlOWnlpeHV5WjhRRXpLalFjMzVkWUtsMmpxTVBIQXRwOWtvdjNMUjY5NDVvVEFRZXlXZ3NxWXJ4WjRobk5TK0tDYUhGdWdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Mzc0MTkyCWZpbGU6TmV4Z2F0ZV8xLjEuMV94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4xLjEKV3F1QXhrTFZVTkpPY01uYitURVBlMHBoTnNoYXQ0L3h0MGNCeTQyUFFZOUpLVVA2b2U4UGZCemZVZ2I4N2xKOGNGRXg5YngvS1ROVGhjazZRUVozQXc9PQo=",
       "url": "https://github.com/thinkbugs/Nexgate/releases/download/v1.1.1-yunti/Nexgate_1.1.1-x64-setup-yunti.exe"
+    },
+    "darwin-aarch64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRK0hRQWZXOUg5eTh0c01ObXBFeVVTYUxKQ0JOMzg1bFJmcnBLVEduaDlNRnNyR2xPWkZBdTJSYW5lUzlGU3lJNjUvWlBpcU9lMVY1d0JKcWlmV2JFb1RRSGNOSFQvNlFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NTUxODYwCWZpbGU6TmV4Z2F0ZS5hcHAudGFyLmd6CXZlcnNpb246MS4xLjEKTldmSkZuZTNzVVdRem5Qc2xROXN5Zm9hRnRYanNSVFQzSjkrdFA4Z0cyRVFOQzNLalRxMU9wYzdUVHphUWdicmxEM3hJelhldlBHeTZkakVuM0trREE9PQo=",
+      "url": "https://github.com/thinkbugs/Nexgate/releases/download/v1.1.1-macos/Nexgate_1.1.1-macos.app.tar.gz"
+    },
+    "darwin-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRK0hRQWZXOUg5eTh0c01ObXBFeVVTYUxKQ0JOMzg1bFJmcnBLVEduaDlNRnNyR2xPWkZBdTJSYW5lUzlGU3lJNjUvWlBpcU9lMVY1d0JKcWlmV2JFb1RRSGNOSFQvNlFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NTUxODYwCWZpbGU6TmV4Z2F0ZS5hcHAudGFyLmd6CXZlcnNpb246MS4xLjEKTldmSkZuZTNzVVdRem5Qc2xROXN5Zm9hRnRYanNSVFQzSjkrdFA4Z0cyRVFOQzNLalRxMU9wYzdUVHphUWdicmxEM3hJelhldlBHeTZkakVuM0trREE9PQo=",
+      "url": "https://github.com/thinkbugs/Nexgate/releases/download/v1.1.1-macos/Nexgate_1.1.1-macos.app.tar.gz"
     }
   }
 }
