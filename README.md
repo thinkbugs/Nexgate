@@ -3,13 +3,13 @@
 > **Nexus + Gate** — 连接枢纽之门  
 > 把本机服务安全地带到公网，而不是把本机暴露到公网。
 
-[![Release](https://img.shields.io/badge/release-v1.1.1-0f766e)](https://github.com/thinkbugs/Nexgate/releases/tag/v1.1.1-yunti)
+[![Release](https://img.shields.io/badge/release-v1.1.1-0f766e)](https://github.com/thinkbugs/Nexgate/releases)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0f766e)](#)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0f766e)](#)
 
 默认控制台：`https://nexgate.yunti.uno` · 站点三级域名：`*.n.yunti.uno`
 
-Nexgate 是一个面向个人与小团队的反向连接网关：Windows 客户端只建立出站连接，
+Nexgate 是一个面向个人与小团队的反向连接网关：Windows / macOS 客户端只建立出站连接，
 平台在云端负责域名、证书、鉴权、审计与访问控制。它适合把家里的 NAS、RDP、SSH、
 游戏服务器、数据库或 Web 应用变成一个受控的公网入口，而不需要在路由器上开放入站端口。
 
@@ -90,16 +90,17 @@ ops = ["Login", "NewProxy", "CloseProxy", "NewWorkConn", "Ping", "NewUserConn"]
 
 完整部署步骤见 [`BAOTA-DEPLOY.md`](BAOTA-DEPLOY.md)。
 
-### Windows 客户端
+### 桌面客户端（Windows / macOS）
 
 ```powershell
 cd desktop
 npm install
-# 将 frpc.exe v0.61.0 放到 src-tauri/resources/frpc.exe
+# Windows: 将 frpc.exe v0.61.0 放到 src-tauri/resources/frpc.exe
+# macOS:   将 universal frpc 放到 src-tauri/resources/frpc
 npm run tauri dev
 ```
 
-构建安装包：
+Windows 构建安装包：
 
 ```powershell
 $env:TAURI_SIGNING_PRIVATE_KEY = "C:/secure/nexgate-updater.key"
@@ -114,6 +115,25 @@ src-tauri/target/release/bundle/nsis/Nexgate_1.1.1_x64-setup.exe
 src-tauri/target/release/bundle/nsis/Nexgate_1.1.1_x64-setup.exe.sig
 ```
 
+macOS Universal 构建（需在 macOS 上执行，CI 使用 `macos-15-intel`）：
+
+```bash
+lipo -create frpc-darwin-arm64 frpc-darwin-amd64 -output desktop/src-tauri/resources/frpc
+cd desktop
+npx tauri build --target universal-apple-darwin --bundles dmg,app \
+  --config src-tauri/tauri.macos.conf.json
+```
+
+产物：
+
+```text
+src-tauri/target/universal-apple-darwin/release/bundle/dmg/Nexgate_1.1.1_universal.dmg
+src-tauri/target/universal-apple-darwin/release/bundle/macos/Nexgate.app.tar.gz
+```
+
+macOS 构建未使用 Apple Developer ID 签名，首次打开需右键「打开」或在系统设置中允许；
+正式分发前应补充 Developer ID 证书与 notarization。
+
 ## 更新
 
 客户端默认从 GitHub 读取更新清单：
@@ -122,7 +142,8 @@ src-tauri/target/release/bundle/nsis/Nexgate_1.1.1_x64-setup.exe.sig
 https://raw.githubusercontent.com/thinkbugs/Nexgate/main/updates/latest.json
 ```
 
-清单包含版本、说明、安装包 URL 与 minisign 签名；客户端校验签名后交给 NSIS 安装。
+清单包含版本、说明、安装包 URL 与 minisign 签名；Windows 使用 NSIS 安装，macOS 使用
+`.app.tar.gz` 更新包，客户端校验签名后执行安装。
 发布流程见 [`updates/README.md`](updates/README.md)。
 
 ## 安全模型
@@ -149,7 +170,7 @@ https://raw.githubusercontent.com/thinkbugs/Nexgate/main/updates/latest.json
 agent.js                 Node.js 控制平面 / 数据网关 / frps 插件
 frp-console.html         管理员与用户控制台
 login.html               登录页
-desktop/                 Tauri 2 Windows 客户端
+desktop/                 Tauri 2 Windows / macOS 客户端
 updates/                 latest.json、安装包与签名
 templates/               frps/systemd/install 模板
 ```
@@ -160,7 +181,8 @@ templates/               frps/systemd/install 模板
   与 [`desktop/tauri.signing.conf.json`](desktop/tauri.signing.conf.json) 已接好；CI 在提供
   `WINDOWS_CERT_PFX` 时执行 Authenticode，未提供时只产出 minisign 更新包，不应对外分发；
 - XTCP 的可用性取决于双方 NAT 类型与 UDP 连通性，平台无法保证所有网络都能打洞；
-- 当前以 Windows 客户端为主，Linux/macOS 仅提供服务端与 CLI 配置能力。
+- 当前提供 Windows 与 macOS Universal 客户端；Linux 仅提供服务端与 CLI 配置能力；
+  macOS 未使用 Developer ID 签名，正式分发前需补齐签名与 notarization。
 
 ## License
 
