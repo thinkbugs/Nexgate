@@ -22,6 +22,8 @@
   const EMPTY_FRPC: FrpcStatus = { running: false, pid: null, startedAt: null, lastError: "", logs: [] };
   const BASES = ["n.yunti.uno"];
   const CATS = ["全部", ...CATEGORIES];
+  const isMac = /Mac/i.test(navigator.userAgent) || /Mac/i.test(navigator.platform);
+  const clientLabel = isMac ? "macOS" : "Windows";
 
   let booting = true;
   let user: User | null = null;
@@ -611,13 +613,13 @@
           <div class="lb-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V10a8 8 0 0 1 16 0v11"/><path d="M8 21V12a4 4 0 0 1 8 0v9"/><path d="M12 21v-7"/></svg></div>
           <div>
             <div class="lb-name">Nexgate</div>
-            <div class="lb-sub">Windows Connector</div>
+            <div class="lb-sub">{clientLabel} Connector</div>
           </div>
         </div>
         <div class="lb-copy">
           <div class="lb-kicker"><span class="dot-live"></span>PRIVATE TUNNEL ACCESS</div>
           <h1>把本机服务，<br />安全地带到<em>公网</em>。</h1>
-          <p>为常见服务配置一条稳定的外网访问路径：Windows 客户端负责本机连接，平台负责域名、证书与访问控制。</p>
+          <p>为常见服务配置一条稳定的外网访问路径：{clientLabel} 客户端负责本机连接，平台负责域名、证书与访问控制。</p>
           <div class="lb-points">
             <div><Icon name="shield" size={16} /><span>只出站，不开放本机入站端口</span></div>
             <div><Icon name="lock" size={16} /><span>HTTPS 自动证书，站点级隔离</span></div>
@@ -851,13 +853,13 @@
               </section>
               <section class="settings-card">
                 <div class="set-head"><span class="set-icon"><Icon name="settings" size={17} /></span><div><h3>启动与运行</h3><p>让连接在合适的时候自动就绪</p></div></div>
-                <label class="toggle-row"><span><b>开机自动启动</b><small>登录 Windows 后启动连接器</small></span><button class="switch" class:on={settingsDraft.autoStart} onclick={() => (settingsDraft = { ...settingsDraft, autoStart: !settingsDraft.autoStart })} aria-label="开机自动启动"></button></label>
+                <label class="toggle-row"><span><b>开机自动启动</b><small>登录系统后启动连接器</small></span><button class="switch" class:on={settingsDraft.autoStart} onclick={() => (settingsDraft = { ...settingsDraft, autoStart: !settingsDraft.autoStart })} aria-label="开机自动启动"></button></label>
                 <label class="toggle-row"><span><b>启动后自动连接</b><small>有已启用的服务时自动启动 frpc</small></span><button class="switch" class:on={settingsDraft.autoConnect} onclick={() => (settingsDraft = { ...settingsDraft, autoConnect: !settingsDraft.autoConnect })} aria-label="启动后自动连接"></button></label>
                 <label class="toggle-row"><span><b>关闭到托盘</b><small>关闭窗口时继续在后台运行</small></span><button class="switch" class:on={settingsDraft.minimizeToTray} onclick={() => (settingsDraft = { ...settingsDraft, minimizeToTray: !settingsDraft.minimizeToTray })} aria-label="关闭到托盘"></button></label>
                 <div class="set-actions"><button class="btn primary sm" onclick={saveSettings}>保存设置</button></div>
               </section>
               <section class="settings-card">
-                <div class="set-head"><span class="set-icon"><Icon name="version" size={17} /></span><div><h3>关于</h3><p>Nexgate · 枢纽之门 Windows Connector</p></div></div>
+                <div class="set-head"><span class="set-icon"><Icon name="version" size={17} /></span><div><h3>关于</h3><p>Nexgate · 枢纽之门 {clientLabel} Connector</p></div></div>
                 <div class="kv"><span>客户端版本</span><b class="mono">v{appVersion || "0.2.0"}</b></div>
                 <div class="kv"><span>连接方式</span><b>frpc 出站隧道</b></div>
                 <div class="kv"><span>自动更新</span><b>{updateState === "checking" ? "检查中…" : updateState === "available" ? `可升级 v${updateVersion}` : updateState === "downloading" ? `下载 ${updateProgress}%` : updateState === "ready" ? "重启生效" : updateState === "error" ? "检查失败" : "已启用"}</b></div>
