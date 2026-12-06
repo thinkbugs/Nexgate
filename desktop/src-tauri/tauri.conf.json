@@ -44,8 +44,8 @@
       "icons/icon.ico"
     ],
     "resources": ["resources/frpc.exe"],
-    "shortDescription": "Tingxin FRP Windows connector",
-    "longDescription": "Manage common local services and expose them through the Tingxin FRP platform.",
+    "shortDescription": "Nexgate desktop connector",
+    "longDescription": "Manage common local services and expose them through the Nexgate platform.",
     "windows": {
       "nsis": {
         "installMode": "currentUser",
