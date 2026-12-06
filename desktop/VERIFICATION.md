@@ -156,3 +156,35 @@ P2 说明：2FA 使用 SHA1/6 位/30 秒 TOTP，恢复码只存 SHA-256，成功
 Windows 客户端已打通“本机服务 → frpc → frps → 自定义 HTTPS 域名 / 公网 TCP 端口”的真实链路，
 且删除服务能回收 Nginx、证书与隧道记录。P0 授权/撤销与 P1 更新/崩溃恢复/安装卸载已实测；
 V1.1.0 已完成 P2 真实服务矩阵、IP allowlist、STCP/XTCP 与 2FA；正式对外前仍需 CA 代码签名证书。
+
+## 运维修复：宝塔重复 Node 项目（2026-12-04）
+
+| 项目 | 结果 | 证据 |
+| --- | --- | --- |
+| 故障定位 | PASS | 宝塔 `frps_agent` Node 项目与 systemd 同时拉起 `agent.js`，项目日志 `EADDRINUSE 127.0.0.1:7789` |
+| 唯一运行者 | PASS | 删除宝塔 `frps_agent` 项目；`frps-agent.service` active，7789 仅 1 个监听 PID |
+| 站点配置恢复 | PASS | 删除项目会连带移除站点 Nginx 与证书目录，已从 `/root/nexgate-backup-20261204` 恢复 |
+| 服务健康 | PASS | `curl http://127.0.0.1:7789/api/health` → `{"ok":true,...}` |
+| 新域名 | PASS | `https://nexgate.yunti.uno/login.html` → 200，证书校验通过 |
+| 旧域名重定向 | PASS | `https://frp.tingxin.love/login.html` → 301 `https://nexgate.yunti.uno/login.html` |
+
+结论：服务端运行时固定由 systemd 管理；宝塔仅保留 Nginx 站点与证书。后续不要在宝塔中重新创建
+`frps_agent` Node 项目。
+
+## macOS Universal 客户端（2026-12-06）
+
+| 项目 | 结果 | 证据 |
+| --- | --- | --- |
+| 运行时适配 | PASS | frpc 路径、设备名、User-Agent、系统凭据与界面平台标签已跨平台化 |
+| CI 构建 | PASS | GitHub Actions run #3，`macos-15-intel`，11m 6s |
+| 内置 frpc 架构 | PASS | `lipo -info`：`x86_64 arm64` |
+| 应用构建 | PASS | `universal-apple-darwin`，`Nexgate.app` 61.53 MiB |
+| DMG | PASS | `Nexgate_1.1.1-macos-universal.dmg` 22,708,002 bytes，SHA-256 `300d7ee2...8158fe` |
+| 更新包 | PASS | `Nexgate_1.1.1-macos.app.tar.gz` 22,843,983 bytes，minisign 签名已生成 |
+| GitHub Release | PASS | `v1.1.1-macos`，DMG / app.tar.gz / .sig 均上传 |
+| 更新清单 | PASS | `updates/latest.json` 增加 `darwin-aarch64` 与 `darwin-x86_64` |
+| macOS 真机启动 | NOT RUN | 当前环境无 Mac，未做真机 UI / frpc 连接验证 |
+| Developer ID / notarization | NOT DONE | 当前为 ad-hoc 签名，首次打开需手动允许 |
+
+结论：macOS 安装包已构建并发布，架构与签名链路通过；正式对外分发前需在真机完成启动、登录、
+frpc 隧道与自动更新验证，并补充 Apple Developer ID 与 notarization。
