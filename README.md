@@ -124,11 +124,21 @@ npx tauri build --target universal-apple-darwin --bundles dmg,app \
   --config src-tauri/tauri.macos.conf.json
 ```
 
+Apple Silicon 原生构建（CI 使用 `macos-15`）：
+
+```bash
+cd desktop
+npx tauri build --target aarch64-apple-darwin --bundles dmg,app \
+  --config src-tauri/tauri.macos.conf.json
+```
+
 产物：
 
 ```text
 src-tauri/target/universal-apple-darwin/release/bundle/dmg/Nexgate_1.1.1_universal.dmg
 src-tauri/target/universal-apple-darwin/release/bundle/macos/Nexgate.app.tar.gz
+src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/Nexgate_1.1.1_aarch64.dmg
+src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Nexgate.app.tar.gz
 ```
 
 macOS 构建未使用 Apple Developer ID 签名，首次打开需右键「打开」或在系统设置中允许；
