@@ -188,3 +188,18 @@ V1.1.0 已完成 P2 真实服务矩阵、IP allowlist、STCP/XTCP 与 2FA；正�
 
 结论：macOS 安装包已构建并发布，架构与签名链路通过；正式对外分发前需在真机完成启动、登录、
 frpc 隧道与自动更新验证，并补充 Apple Developer ID 与 notarization。
+
+### Apple Silicon 原生构建（2026-12-06）
+
+| 项目 | 结果 | 证据 |
+| --- | --- | --- |
+| 运行器 | PASS | `macos-15`，`uname -m` = `arm64`，GitHub Actions run #1 |
+| 构建目标 | PASS | `aarch64-apple-darwin`，原生 arm64，不再经过 universal |
+| DMG | PASS | `Nexgate_1.1.1-macos-arm64.dmg` 11,433,951 bytes，SHA-256 `143ec6ff...a4b2e5` |
+| 更新包 | PASS | `Nexgate_1.1.1-macos-arm64.app.tar.gz` 11,300,826 bytes，minisign 签名已生成 |
+| 更新清单 | PASS | `darwin-aarch64` 已指向 arm64 包；`darwin-x86_64` 保留 Universal |
+| 官网下载 | PASS | macOS 主按钮指向 arm64 DMG，另提供 Intel / Universal DMG |
+| macOS 真机启动 | NOT RUN | 当前环境无 Mac，未做真机 UI / frpc 连接验证 |
+| Developer ID / notarization | NOT DONE | 当前为 ad-hoc 签名，首次打开需手动允许 |
+
+结论：Apple Silicon 原生包已构建并发布，体积约为 Universal 的一半；真机验证与正式签名仍待完成。
