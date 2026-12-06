@@ -258,7 +258,7 @@ fn normalize_server_url(input: &str) -> Result<String, String> {
 }
 
 fn keyring_entry() -> Result<keyring::Entry, String> {
-    keyring::Entry::new("nexgate-client", "session").map_err(|e| format!("无法访问 Windows 凭据管理器: {}", e))
+    keyring::Entry::new("nexgate-client", "session").map_err(|e| format!("无法访问系统凭据存储: {}", e))
 }
 
 fn save_session(session: &Session) -> Result<(), String> {
@@ -275,6 +275,29 @@ fn load_session() -> Option<Session> {
 fn clear_session() {
     if let Ok(entry) = keyring_entry() {
         let _ = entry.delete_password();
+    }
+}
+
+fn default_device_name() -> String {
+    #[cfg(windows)]
+    {
+        std::env::var("COMPUTERNAME").unwrap_or_else(|_| "Windows 客户端".into())
+    }
+    #[cfg(target_os = "macos")]
+    {
+        if let Ok(out) = Command::new("scutil").args(["--get", "ComputerName"]).output() {
+            let name = String::from_utf8_lossy(&out.stdout).trim().to_string();
+            if !name.is_empty() {
+                return name;
+            }
+        }
+        let host = std::env::var("HOSTNAME").unwrap_or_default();
+        let host = host.trim().trim_end_matches(".local").to_string();
+        if host.is_empty() { "Mac 客户端".into() } else { host }
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        std::env::var("HOSTNAME").unwrap_or_else(|_| "桌面客户端".into())
     }
 }
 
@@ -330,8 +353,9 @@ impl AppState {
             settings.device_id = uuid::Uuid::new_v4().to_string();
         }
         let _ = std::fs::write(&settings_path, serde_json::to_string_pretty(&settings).unwrap_or_default());
+        let platform_label = if cfg!(windows) { "Windows" } else if cfg!(target_os = "macos") { "macOS" } else { "Desktop" };
         let http = reqwest::Client::builder()
-            .user_agent("Nexgate-Windows/1.1")
+            .user_agent(format!("Nexgate-{}/1.1", platform_label))
             .timeout(Duration::from_secs(30))
             .build()
             .map_err(|e| e.to_string())?;
@@ -440,7 +464,7 @@ async fn login(state: State<'_, AppState>, payload: LoginPayload) -> Result<Logi
         "password": payload.password,
         "code": payload.totp_code.unwrap_or_default(),
         "deviceId": state.settings.lock().unwrap().device_id,
-        "deviceName": std::env::var("COMPUTERNAME").unwrap_or_else(|_| "Windows 客户端".into()),
+        "deviceName": default_device_name(),
     });
     let base_state = AppState {
         http: state.http.clone(),
@@ -454,7 +478,7 @@ async fn login(state: State<'_, AppState>, payload: LoginPayload) -> Result<Logi
     let data: LoginApi = api_json(&base_state, reqwest::Method::POST, "/api/client/v1/login", Some(body), false).await?;
     let device = Device {
         id: state.settings.lock().unwrap().device_id.clone(),
-        name: std::env::var("COMPUTERNAME").unwrap_or_else(|_| "Windows 客户端".into()),
+        name: default_device_name(),
         expires_at: data.expires_at,
     };
     let session = Session { server_url: server_url.clone(), token: data.token, user: data.user.clone(), device: device.clone() };
@@ -549,16 +573,20 @@ async fn test_local_port(port: u16) -> Result<bool, String> {
     Ok(ok)
 }
 
+fn frpc_bin_name() -> &'static str {
+    if cfg!(windows) { "frpc.exe" } else { "frpc" }
+}
+
 fn frpc_path(app: &AppHandle) -> Result<PathBuf, String> {
-    if let Ok(p) = app.path().resolve("resources/frpc.exe", tauri::path::BaseDirectory::Resource) {
-        if p.exists() { return Ok(p); }
+    let name = frpc_bin_name();
+    for candidate in [format!("resources/{name}"), name.to_string()] {
+        if let Ok(p) = app.path().resolve(candidate.as_str(), tauri::path::BaseDirectory::Resource) {
+            if p.exists() { return Ok(p); }
+        }
     }
-    if let Ok(p) = app.path().resolve("frpc.exe", tauri::path::BaseDirectory::Resource) {
-        if p.exists() { return Ok(p); }
-    }
-    let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources").join("frpc.exe");
+    let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources").join(name);
     if dev.exists() { return Ok(dev); }
-    Err("找不到随包 frpc.exe".into())
+    Err(format!("找不到随包 frpc（{}）", name))
 }
 
 fn launch_frpc_process(
@@ -754,9 +782,16 @@ fn app_version() -> String {
 
 #[tauri::command]
 fn arm_update_relaunch(state: State<'_, AppState>, version: String) -> Result<(), String> {
-    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    let script_path = state.app_dir.join("relaunch-update.ps1");
-    let script = r#"param([string]$Exe, [string]$Version)
+    #[cfg(not(windows))]
+    {
+        let _ = (state, version);
+        Ok(())
+    }
+    #[cfg(windows)]
+    {
+        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        let script_path = state.app_dir.join("relaunch-update.ps1");
+        let script = r#"param([string]$Exe, [string]$Version)
 for ($i = 0; $i -lt 180; $i++) {
   try {
     if ((Get-Item $Exe -ErrorAction Stop).VersionInfo.FileVersion -eq $Version) {
@@ -768,20 +803,21 @@ for ($i = 0; $i -lt 180; $i++) {
 }
 Start-Process -FilePath $Exe
 "#;
-    std::fs::write(&script_path, script).map_err(|e| format!("写入重启脚本失败: {}", e))?;
-    let mut cmd = Command::new("powershell");
-    cmd.args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File"])
-        .arg(&script_path)
-        .arg(&exe)
-        .arg(&version)
-        .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        cmd.creation_flags(0x08000000 | 0x00000008);
+        std::fs::write(&script_path, script).map_err(|e| format!("写入重启脚本失败: {}", e))?;
+        let mut cmd = Command::new("powershell");
+        cmd.args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File"])
+            .arg(&script_path)
+            .arg(&exe)
+            .arg(&version)
+            .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x08000000 | 0x00000008);
+        }
+        cmd.spawn().map_err(|e| format!("启动更新重启助手失败: {}", e))?;
+        Ok(())
     }
-    cmd.spawn().map_err(|e| format!("启动更新重启助手失败: {}", e))?;
-    Ok(())
 }
 
 #[tauri::command]
